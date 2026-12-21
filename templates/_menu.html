@@ -1,7 +1,44 @@
 {{define "_menu"}}
 
-<nav class="navbar mb-4 d-flex justify-content-center">
+<nav class="navbar mb-4 d-flex justify-content-center position-relative">
     <a class="navbar-brand text-center w-100" href="/">RETRO STORE<br><small style="font-size: 0.5em; color: var(--neon-cyan);">INSERT COIN</small></a>
+    <div id="lang-toggle" role="group" aria-label="Language selector" style="position:absolute; right:16px; top:14px; display:inline-flex; gap:2px; padding:2px; border:1px solid var(--neon-cyan, #00fff0); border-radius:999px; background:rgba(0,0,0,0.65); font-size:0.72rem; font-weight:700;">
+        <button type="button" data-lang="pt" style="border:0; background:transparent; color:#ccc; padding:4px 9px; border-radius:999px; cursor:pointer;">PT</button>
+        <button type="button" data-lang="en" style="border:0; background:transparent; color:#ccc; padding:4px 9px; border-radius:999px; cursor:pointer;">EN</button>
+    </div>
 </nav>
+<script>
+(function () {
+  var KEY = 'retro_store_lang';
+  var dict = {
+    pt: { 'Nome': 'Nome', 'Descrição': 'Descrição', 'Preço': 'Preço', 'Quantidade': 'Quantidade', 'Novo Produto': 'Novo Produto', 'Editar': 'Editar', 'Deletar': 'Deletar', 'Salvar': 'Salvar', 'Voltar': 'Voltar', 'Atualizar': 'Atualizar' },
+    en: { 'Nome': 'Name', 'Descrição': 'Description', 'Preço': 'Price', 'Quantidade': 'Quantity', 'Novo Produto': 'New Product', 'Editar': 'Edit', 'Deletar': 'Delete', 'Salvar': 'Save', 'Voltar': 'Back', 'Atualizar': 'Update' }
+  };
+  function apply(lang) {
+    var safe = lang === 'en' ? 'en' : 'pt';
+    localStorage.setItem(KEY, safe);
+    document.documentElement.lang = safe === 'en' ? 'en' : 'pt-BR';
+    var map = dict[safe];
+    document.querySelectorAll('th, label, a.btn, button.btn').forEach(function (el) {
+      if (!el.dataset.origText) el.dataset.origText = el.textContent.trim();
+      var orig = el.dataset.origText;
+      if (safe === 'en' && map[orig]) el.textContent = map[orig];
+      else if (safe === 'pt') el.textContent = orig;
+    });
+    document.querySelectorAll('#lang-toggle button').forEach(function (b) {
+      var active = b.dataset.lang === safe;
+      b.style.background = active ? 'var(--neon-cyan, #00fff0)' : 'transparent';
+      b.style.color = active ? '#0b0f19' : '#ccc';
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('#lang-toggle button').forEach(function (b) {
+      b.addEventListener('click', function () { apply(b.dataset.lang); });
+    });
+    apply(localStorage.getItem(KEY) === 'en' ? 'en' : 'pt');
+  });
+})();
+</script>
 
 {{end}}
